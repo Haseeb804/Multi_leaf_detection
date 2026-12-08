@@ -1,0 +1,2 @@
+import { Link } from "react-router-dom";
+export default function NotFound() { return <section className="empty-page"><span className="eyebrow">404 / FIELD NOTE MISSING</span><h1>This page isn’t here.</h1><p>Return to the LeafCare field guide or start a new analysis.</p><Link className="button button-primary" to="/">Back to home</Link></section>; }

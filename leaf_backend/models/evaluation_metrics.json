@@ -1,0 +1,513 @@
+{
+  "sugarcane": {
+    "crop": "Sugarcane",
+    "experiment_id": "D",
+    "description": "HOG + GLCM + Color + Random Forest",
+    "feature_set": "hog_glcm_color",
+    "model": "rf",
+    "classes": [
+      "Banded Chlorosis",
+      "Brown Spot",
+      "BrownRust",
+      "Dried",
+      "Grassy shoot",
+      "Healthy",
+      "Pokkah Boeng",
+      "Sett Rot",
+      "Smut",
+      "Viral Disease",
+      "Yellow Leaf"
+    ],
+    "n_train_val_used": 5780,
+    "n_test": 968,
+    "test": {
+      "accuracy": 0.9225206611570248,
+      "precision_macro": 0.9046066637899431,
+      "precision_weighted": 0.9256521441023564,
+      "recall_macro": 0.8864139807536471,
+      "recall_weighted": 0.9225206611570248,
+      "f1_macro": 0.8931124609704134,
+      "f1_weighted": 0.9224749873962254
+    },
+    "per_class": {
+      "Banded Chlorosis": {
+        "precision": 0.8732394366197183,
+        "recall": 0.7848101265822784,
+        "f1": 0.8266666666666667,
+        "support": 79
+      },
+      "Brown Spot": {
+        "precision": 0.9485294117647058,
+        "recall": 0.9735849056603774,
+        "f1": 0.9608938547486033,
+        "support": 265
+      },
+      "BrownRust": {
+        "precision": 0.7213114754098361,
+        "recall": 0.88,
+        "f1": 0.7927927927927928,
+        "support": 50
+      },
+      "Dried": {
+        "precision": 1.0,
+        "recall": 0.8695652173913043,
+        "f1": 0.9302325581395349,
+        "support": 46
+      },
+      "Grassy shoot": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "support": 48
+      },
+      "Healthy": {
+        "precision": 0.9811320754716981,
+        "recall": 0.8387096774193549,
+        "f1": 0.9043478260869565,
+        "support": 62
+      },
+      "Pokkah Boeng": {
+        "precision": 0.8571428571428571,
+        "recall": 0.75,
+        "f1": 0.8,
+        "support": 40
+      },
+      "Sett Rot": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "support": 90
+      },
+      "Smut": {
+        "precision": 0.7352941176470589,
+        "recall": 0.7352941176470589,
+        "f1": 0.7352941176470589,
+        "support": 34
+      },
+      "Viral Disease": {
+        "precision": 0.8608695652173913,
+        "recall": 0.9519230769230769,
+        "f1": 0.9041095890410958,
+        "support": 104
+      },
+      "Yellow Leaf": {
+        "precision": 0.9731543624161074,
+        "recall": 0.9666666666666667,
+        "f1": 0.9698996655518395,
+        "support": 150
+      }
+    },
+    "confusion_matrix": [
+      [
+        62,
+        1,
+        16,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        4,
+        258,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        2
+      ],
+      [
+        3,
+        3,
+        44,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        2,
+        2,
+        0,
+        40,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        2
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        48,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        0,
+        52,
+        0,
+        0,
+        0,
+        10,
+        0
+      ],
+      [
+        0,
+        2,
+        0,
+        0,
+        0,
+        0,
+        30,
+        0,
+        8,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        90,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        2,
+        0,
+        0,
+        0,
+        0,
+        5,
+        0,
+        25,
+        2,
+        0
+      ],
+      [
+        0,
+        3,
+        1,
+        0,
+        0,
+        0,
+        0,
+        0,
+        1,
+        99,
+        0
+      ],
+      [
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        4,
+        145
+      ]
+    ],
+    "final_fit_time_s": 185.84,
+    "test_predict_time_s": 0.1049,
+    "mean_test_confidence": 0.7365543502857116,
+    "validation_macro_f1": 0.90799607590106,
+    "best_params": {
+      "clf__n_estimators": 300,
+      "clf__min_samples_split": 5,
+      "clf__min_samples_leaf": 1,
+      "clf__max_features": 0.05,
+      "clf__max_depth": 40
+    }
+  },
+  "onion": {
+    "crop": "Onion",
+    "experiment_id": "F",
+    "description": "HOG + GLCM + Color + XGBoost (optional)",
+    "feature_set": "hog_glcm_color",
+    "model": "xgb",
+    "classes": [
+      "Iris yellow virus",
+      "Stemphylium leaf blight and collectrichum leaf blight",
+      "healthy",
+      "purple blotch"
+    ],
+    "n_train_val_used": 699,
+    "n_test": 116,
+    "test": {
+      "accuracy": 0.5948275862068966,
+      "precision_macro": 0.3811200536552649,
+      "precision_weighted": 0.5574018825597261,
+      "recall_macro": 0.3506392842378787,
+      "recall_weighted": 0.5948275862068966,
+      "f1_macro": 0.3432208471896636,
+      "f1_weighted": 0.5628996873748701
+    },
+    "per_class": {
+      "Iris yellow virus": {
+        "precision": 0.5714285714285714,
+        "recall": 0.5853658536585366,
+        "f1": 0.5783132530120482,
+        "support": 41
+      },
+      "Stemphylium leaf blight and collectrichum leaf blight": {
+        "precision": 0.3333333333333333,
+        "recall": 0.07142857142857142,
+        "f1": 0.11764705882352941,
+        "support": 14
+      },
+      "healthy": {
+        "precision": 0.6197183098591549,
+        "recall": 0.7457627118644068,
+        "f1": 0.676923076923077,
+        "support": 59
+      },
+      "purple blotch": {
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "support": 2
+      }
+    },
+    "confusion_matrix": [
+      [
+        24,
+        0,
+        17,
+        0
+      ],
+      [
+        4,
+        1,
+        9,
+        0
+      ],
+      [
+        14,
+        1,
+        44,
+        0
+      ],
+      [
+        0,
+        1,
+        1,
+        0
+      ]
+    ],
+    "final_fit_time_s": 4.96,
+    "test_predict_time_s": 0.04,
+    "mean_test_confidence": 0.7827479839324951,
+    "validation_macro_f1": 0.43986442484163163,
+    "best_params": {
+      "clf__subsample": 0.7,
+      "clf__n_estimators": 400,
+      "clf__max_depth": 3,
+      "clf__learning_rate": 0.1,
+      "clf__colsample_bytree": 0.6
+    }
+  },
+  "mango": {
+    "crop": "Mango",
+    "experiment_id": "B",
+    "description": "GLCM + Color + SVM (RBF)",
+    "feature_set": "glcm_color",
+    "model": "svm",
+    "classes": [
+      "Anthracnose",
+      "Bacterial_Canker",
+      "Cutting_Weevil",
+      "Die_Back",
+      "Gall_Midge",
+      "Healthy",
+      "Powdery_Mildew",
+      "Sooty_Mold"
+    ],
+    "n_train_val_used": 3428,
+    "n_test": 572,
+    "test": {
+      "accuracy": 0.993006993006993,
+      "precision_macro": 0.9930780252083069,
+      "precision_weighted": 0.9930555555555557,
+      "recall_macro": 0.9930291206699657,
+      "recall_weighted": 0.993006993006993,
+      "f1_macro": 0.9930413449854565,
+      "f1_weighted": 0.9930191318377599
+    },
+    "per_class": {
+      "Anthracnose": {
+        "precision": 1.0,
+        "recall": 0.9859154929577465,
+        "f1": 0.9929078014184397,
+        "support": 71
+      },
+      "Bacterial_Canker": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "support": 71
+      },
+      "Cutting_Weevil": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "support": 72
+      },
+      "Die_Back": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "support": 71
+      },
+      "Gall_Midge": {
+        "precision": 0.9722222222222222,
+        "recall": 0.9859154929577465,
+        "f1": 0.9790209790209791,
+        "support": 71
+      },
+      "Healthy": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "support": 71
+      },
+      "Powdery_Mildew": {
+        "precision": 0.9859154929577465,
+        "recall": 0.9859154929577465,
+        "f1": 0.9859154929577465,
+        "support": 71
+      },
+      "Sooty_Mold": {
+        "precision": 0.9864864864864865,
+        "recall": 0.9864864864864865,
+        "f1": 0.9864864864864865,
+        "support": 74
+      }
+    },
+    "confusion_matrix": [
+      [
+        70,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        71,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        72,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        71,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        70,
+        0,
+        0,
+        1
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        0,
+        71,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        70,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        1,
+        73
+      ]
+    ],
+    "final_fit_time_s": 2.53,
+    "test_predict_time_s": 0.2435,
+    "mean_test_confidence": 0.9735856176398506,
+    "validation_macro_f1": 0.9878946997407674,
+    "best_params": {
+      "clf__kernel": "rbf",
+      "clf__gamma": "scale",
+      "clf__C": 3
+    }
+  }
+}

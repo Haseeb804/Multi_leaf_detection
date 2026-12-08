@@ -1,0 +1,14 @@
+.env
+**/.env
+**/.venv/
+**/venv/
+**/__pycache__/
+*.py[cod]
+**/node_modules/
+**/dist/
+**/.pytest_cache/
+leaf_backend/.coverage
+.refact/
+.vscode/
+*.zip
+leafcare-frontend/tsconfig.tsbuildinfo

@@ -1,0 +1,66 @@
+{
+  "classes": [
+    "mango",
+    "onion",
+    "sugarcane"
+  ],
+  "feature_set": "hog_glcm_color",
+  "feature_dims": {
+    "hog": 1764,
+    "glcm": 72,
+    "color": 108
+  },
+  "model": "StandardScaler + SVC(rbf, probability=True)",
+  "best_params": {
+    "clf__gamma": 0.0003,
+    "clf__C": 100
+  },
+  "validation": {
+    "accuracy": 0.9994252873563219,
+    "precision_macro": 0.9996819338422392,
+    "recall_macro": 0.9994222992489891,
+    "f1_macro": 0.9995517901141294,
+    "precision_weighted": 0.999425835746249,
+    "recall_weighted": 0.9994252873563219,
+    "f1_weighted": 0.9994251752943334
+  },
+  "test": {
+    "accuracy": 0.9994117647058823,
+    "precision_macro": 0.9994172494172494,
+    "recall_macro": 0.9971988795518207,
+    "f1_macro": 0.9983019000262098,
+    "precision_weighted": 0.9994127930892637,
+    "recall_weighted": 0.9994117647058823,
+    "f1_weighted": 0.9994107810239282
+  },
+  "n_train_val": 9863,
+  "n_test": 1700,
+  "test_predict_time_s": 2.5668,
+  "images_per_crop": {
+    "sugarcane": 6748,
+    "mango": 4000,
+    "onion": 815
+  },
+  "confusion_matrix": [
+    [
+      571,
+      0,
+      0
+    ],
+    [
+      1,
+      118,
+      0
+    ],
+    [
+      0,
+      0,
+      1010
+    ]
+  ],
+  "random_seed": 42,
+  "sklearn_version": "1.6.1",
+  "python_version": "3.13.16",
+  "leaf_features_md5": "c3912e97a3d8f3f28231f321b7abd718",
+  "note": "Joblib files are pickles: load only files you trust. Confidence is a model score, not a guaranteed probability."
+}

@@ -1,0 +1,98 @@
+{
+  "sugarcane": {
+    "crop_name": "Sugarcane",
+    "class_names": [
+      "Banded Chlorosis",
+      "Brown Spot",
+      "BrownRust",
+      "Dried",
+      "Grassy shoot",
+      "Healthy",
+      "Pokkah Boeng",
+      "Sett Rot",
+      "Smut",
+      "Viral Disease",
+      "Yellow Leaf"
+    ],
+    "id_to_class": {
+      "0": "Banded Chlorosis",
+      "1": "Brown Spot",
+      "2": "BrownRust",
+      "3": "Dried",
+      "4": "Grassy shoot",
+      "5": "Healthy",
+      "6": "Pokkah Boeng",
+      "7": "Sett Rot",
+      "8": "Smut",
+      "9": "Viral Disease",
+      "10": "Yellow Leaf"
+    },
+    "class_to_id": {
+      "Banded Chlorosis": 0,
+      "Brown Spot": 1,
+      "BrownRust": 2,
+      "Dried": 3,
+      "Grassy shoot": 4,
+      "Healthy": 5,
+      "Pokkah Boeng": 6,
+      "Sett Rot": 7,
+      "Smut": 8,
+      "Viral Disease": 9,
+      "Yellow Leaf": 10
+    }
+  },
+  "onion": {
+    "crop_name": "Onion",
+    "class_names": [
+      "Iris yellow virus",
+      "Stemphylium leaf blight and collectrichum leaf blight",
+      "healthy",
+      "purple blotch"
+    ],
+    "id_to_class": {
+      "0": "Iris yellow virus",
+      "1": "Stemphylium leaf blight and collectrichum leaf blight",
+      "2": "healthy",
+      "3": "purple blotch"
+    },
+    "class_to_id": {
+      "Iris yellow virus": 0,
+      "Stemphylium leaf blight and collectrichum leaf blight": 1,
+      "healthy": 2,
+      "purple blotch": 3
+    }
+  },
+  "mango": {
+    "crop_name": "Mango",
+    "class_names": [
+      "Anthracnose",
+      "Bacterial_Canker",
+      "Cutting_Weevil",
+      "Die_Back",
+      "Gall_Midge",
+      "Healthy",
+      "Powdery_Mildew",
+      "Sooty_Mold"
+    ],
+    "id_to_class": {
+      "0": "Anthracnose",
+      "1": "Bacterial_Canker",
+      "2": "Cutting_Weevil",
+      "3": "Die_Back",
+      "4": "Gall_Midge",
+      "5": "Healthy",
+      "6": "Powdery_Mildew",
+      "7": "Sooty_Mold"
+    },
+    "class_to_id": {
+      "Anthracnose": 0,
+      "Bacterial_Canker": 1,
+      "Cutting_Weevil": 2,
+      "Die_Back": 3,
+      "Gall_Midge": 4,
+      "Healthy": 5,
+      "Powdery_Mildew": 6,
+      "Sooty_Mold": 7
+    }
+  }
+}
