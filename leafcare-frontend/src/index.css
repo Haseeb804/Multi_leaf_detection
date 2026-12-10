@@ -309,14 +309,7 @@ h1 em, h2 em { font-weight: 500; color: #5b966d; }
 .pipeline-row article > svg { width: 20px; margin: 6px 0 20px; color: var(--green); }
 .pipeline-row h3 { margin: 0 0 8px; font-size: 13px; }
 .pipeline-row p { margin: 0; color: var(--muted); font-size: 10px; line-height: 1.7; }
-.model-section { margin-bottom: 61px; }
-.data-source { color: #75877b; font-size: 9px; }
-.model-table-wrap { overflow-x: auto; border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); }
-.model-table { width: 100%; border-collapse: collapse; text-align: left; white-space: nowrap; }
-.model-table th { padding: 12px 13px; color: #76887b; font-size: 9px; font-weight: 600; }
-.model-table td { padding: 14px 13px; color: #53685a; border-top: 1px solid #e8efe8; font-size: 10px; }
-.model-table th:first-child, .model-table td:first-child { padding-left: 3px; }
-.table-crop { color: var(--green-dark) !important; font-weight: 700; }
+.crop-support-section { margin-bottom: 61px; }
 .onion-detail { margin-top: 14px; padding: 13px; display: flex; gap: 10px; align-items: flex-start; color: #7a5a24; background: #fff6e3; }
 .onion-detail svg { flex: 0 0 auto; }
 .onion-detail p { margin: 0; font-size: 10px; line-height: 1.7; }
@@ -376,6 +369,36 @@ h1 em, h2 em { font-weight: 500; color: #5b966d; }
 .empty-page { min-height: 54vh; padding: 90px 20px; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
 .empty-page h1 { margin: 15px 0 7px; font-size: 40px; }
 .empty-page p { margin: 0 0 20px; color: var(--muted); font-size: 12px; }
+
+/* Keep supporting text comfortably readable across the interface. */
+.eyebrow { font-size: 11px; }
+.nav-link, .nav-signin, .footer-links { font-size: 14px; }
+.nav-cta, .button { font-size: 14px; }
+.text-link { font-size: 13px; }
+.hero-proof, .section-heading > p, .step-item p, .crop-note, .crop-caution,
+.honesty-note a, .footer-inner > p, .analyze-heading p:not(.eyebrow),
+.dropzone > span:not(.drop-icon), .preview-toolbar, .preview-footer,
+.photo-tips ul, .supported-line, .result-time, .score-bar,
+.confidence-pill, .reliability-badge, .reliability-line, .reliability-warning,
+.healthy-note p, .subheading-row h4, .top-name, .top-row > b,
+.result-footnote, .uncertain-card > p, .candidate-list > div,
+.error-panel, .stepper-item, .language-control, .disclaimer,
+.grounding-warning, .tab, .cited-text, .empty-advice, .expert-callout b,
+.advice-actions button, .verified-mark, .source-meta, .source-card > p,
+.source-card small, .source-card a, .sources-empty, .advice-loading b,
+.advice-loading span:not(.loading-rule), .followup-title p, .chat-message .cited-text,
+.about-process-title span, .pipeline-row p, .onion-detail p,
+.limits-grid p, .limits-grid li, .limits-grid a, .auth-subtitle,
+.auth-form label, .auth-form input, .form-error, .auth-switch,
+.auth-privacy, .history-details p, .history-date, .history-loading,
+.empty-page p { font-size: 12px; }
+.visual-label b, .step-item h3, .source-card h4, .history-details h3 { font-size: 15px; }
+.visual-label small, .crop-info span:not(.crop-arrow), .score-note,
+.healthy-note b, .result-footnote, .advice-content h3,
+.followup-form input, .chat-message > b, .toast, .limits-grid h3 { font-size: 13px; }
+.source-card small, .source-card > p, .source-meta, .history-date { font-size: 11px; }
+.auth-art-caption span, .about-process-title span, .pipeline-row article > span { font-size: 11px; }
+.crop-arrow, .history-thumb, .icon-button { min-width: 44px; min-height: 44px; }
 
 @media (max-width: 1280px) {
   .section, .page-wrap, .footer-inner { margin-left: 34px; margin-right: 34px; }
@@ -458,7 +481,6 @@ h1 em, h2 em { font-weight: 500; color: #5b966d; }
   .pipeline-row article > span { right: 0; }
   .pipeline-row article > svg { margin-bottom: 10px; }
   .section-heading > p { max-width: none; }
-  .model-table { min-width: 690px; }
   .limits-grid { grid-template-columns: 1fr; gap: 4px; }
   .auth-page { grid-template-columns: 1fr; }
   .auth-art { min-height: 200px; height: 200px; }

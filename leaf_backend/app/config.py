@@ -13,8 +13,8 @@ def _load_dotenv() -> None:
         from dotenv import load_dotenv
     except ImportError:
         return
-    load_dotenv(ROOT_DIR.parent / ".env")
-    load_dotenv(ROOT_DIR / ".env")
+    load_dotenv(ROOT_DIR.parent / ".env", override=True)
+    load_dotenv(ROOT_DIR / ".env", override=True)
 
 
 @dataclass(frozen=True)
@@ -83,7 +83,9 @@ def get_settings() -> Settings:
         database_name=os.getenv("DATABASE_NAME", "leaf_detection"),
         cors_origins=tuple(
             item.strip()
-            for item in os.getenv("CORS_ORIGINS", "http://localhost:5173").split(",")
+            for item in os.getenv(
+                "CORS_ORIGINS", "http://localhost:5173,http://127.0.0.1:5173"
+            ).split(",")
             if item.strip()
         ),
         api_key=os.getenv("API_KEY") or None,

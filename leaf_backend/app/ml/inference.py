@@ -27,10 +27,16 @@ class LeafInferenceEngine:
         self.metrics = self._read_json("evaluation_metrics.json")
         self.crop_metadata = self._read_json("crop_classifier_meta.json")
         self.crop_model = self._load_model(joblib, "crop_classifier.joblib")
-        self.disease_models = {
-            crop: self._load_model(joblib, f"{crop}_best_model.joblib")
-            for crop in CROP_ORDER
-        }
+        self.disease_models: dict[str, Any] = {}
+        self.model_load_errors: dict[str, str] = {}
+        for crop in CROP_ORDER:
+            try:
+                self.disease_models[crop] = self._load_model(
+                    joblib, f"{crop}_best_model.joblib"
+                )
+            except Exception as exc:
+                self.model_load_errors[crop] = str(exc)
+                continue
 
     def _read_json(self, filename: str) -> dict[str, Any]:
         with (self.models_dir / filename).open(encoding="utf-8") as source:
@@ -42,7 +48,26 @@ class LeafInferenceEngine:
             raise FileNotFoundError(f"Required model file is missing: {path.name}")
         with warnings.catch_warnings():
             warnings.filterwarnings("ignore", message=".*GPU.*CPU.*")
-            model = joblib.load(path)
+            try:
+                model = joblib.load(path)
+            except Exception as exc:
+                if filename == "onion_best_model.joblib":
+                    try:
+                        import xgboost
+
+                        version = xgboost.__version__
+                    except ImportError:
+                        version = "not installed"
+                    raise RuntimeError(
+                        "XGBoost could not deserialize onion_best_model.joblib "
+                        f"with the installed XGBoost {version}. The file matches "
+                        "the supplied archive and declares the same XGBoost model "
+                        "format version. Its GPU-trained Booster state is being "
+                        "rejected by the native library on this machine; verify "
+                        "loading in the original training environment or provide "
+                        "a CPU-exported copy of this trained Booster."
+                    ) from exc
+                raise
         for _, step in getattr(model, "steps", []):
             if "device" in step.get_params(deep=False):
                 step.set_params(device="cpu")
@@ -50,7 +75,9 @@ class LeafInferenceEngine:
 
     @property
     def loaded_models(self) -> list[str]:
-        return ["crop", *CROP_ORDER]
+        loaded = ["crop"]
+        loaded.extend(crop for crop in CROP_ORDER if crop in self.disease_models)
+        return loaded
 
     def meta(self) -> dict[str, Any]:
         crops = []
@@ -92,7 +119,9 @@ class LeafInferenceEngine:
             features, self.crop_metadata["feature_set"]
         ).reshape(1, -1)
         crop_probabilities = self.crop_model.predict_proba(crop_vector)[0]
-        crop_classes = [str(value) for value in self.crop_model.classes_]
+        crop_classes = [
+            self._crop_label(value) for value in self.crop_model.classes_
+        ]
         crop_order = np.argsort(crop_probabilities)[::-1]
         crop_candidates = [
             {
@@ -123,12 +152,19 @@ class LeafInferenceEngine:
                 ),
             }
 
+        disease_model = self.disease_models.get(crop_key)
+        if disease_model is None:
+            raise RuntimeError(
+                f"The {crop_name} disease model is temporarily unavailable. "
+                "No disease estimate can be returned; please try again later."
+            )
+
         disease_metadata = self.metadata[crop_key]
         disease_vector = build_vector(
             features, disease_metadata["feature_set"]
         ).reshape(1, -1)
-        probabilities = self.disease_models[crop_key].predict_proba(disease_vector)[0]
-        class_ids = self.disease_models[crop_key].classes_
+        probabilities = disease_model.predict_proba(disease_vector)[0]
+        class_ids = disease_model.classes_
         class_labels = self.labels[crop_key]["id_to_class"]
         order = np.argsort(probabilities)[::-1]
         predicted_id = int(class_ids[int(order[0])])
@@ -173,6 +209,12 @@ class LeafInferenceEngine:
             "reliability": reliability,
             "note": "Confidence is a model score, not a guaranteed probability.",
         }
+
+    def _crop_label(self, raw_class: Any) -> str:
+        if isinstance(raw_class, (int, np.integer)) or str(raw_class).isdigit():
+            classes = self.crop_metadata.get("classes") or CROP_ORDER
+            return str(classes[int(raw_class)])
+        return str(raw_class)
 
 
 def _reliability_level(f1: float, support: int) -> str:

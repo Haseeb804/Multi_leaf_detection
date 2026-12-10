@@ -22,7 +22,7 @@ export default function Auth({ mode, onAuthenticated }: { mode: "signin" | "sign
     finally { setBusy(false); }
   }
   return <div className="auth-page">
-    <div className="auth-art"><img src="/crops/sugarcane.png" alt="Sugarcane leaf samples" /><div className="auth-art-caption"><span>FIELD NOTES / YOUR ACCOUNT</span><p>Keep a record<br />of what you notice.</p></div><div className="auth-mark"><Leaf size={24} /></div></div>
+    <div className="auth-art"><img src="/crops/sugarcane.svg" alt="Illustration of sugarcane leaves" /><div className="auth-art-caption"><span>YOUR FIELD NOTES</span><p>Keep a record<br />of what you notice.</p></div><div className="auth-mark"><Leaf size={24} /></div></div>
     <section className="auth-form-side"><div className="auth-form-wrap"><p className="eyebrow">LEAFCARE ACCOUNT</p><h1>{isSignup ? "Start your field notes." : "Welcome back."}</h1><p className="auth-subtitle">{isSignup ? "Save analyses and revisit your crop history." : "Sign in to pick up where you left off."}</p>
       <form className="auth-form" onSubmit={submit}>
         {isSignup && <label>Full name<input name="full_name" autoComplete="name" minLength={2} maxLength={120} required placeholder="Your name" /></label>}

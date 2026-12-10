@@ -40,6 +40,8 @@ class LocalKnowledgeBase:
             return []
         passages: list[dict[str, Any]] = []
         for path in sorted((*self.directory.glob("*.md"), *self.directory.glob("*.txt"))):
+            if path.name.lower() == "readme.md":
+                continue
             try:
                 lines = path.read_text(encoding="utf-8").splitlines()
             except (OSError, UnicodeError):

@@ -62,7 +62,7 @@ class OpenRouterClient:
             "model": self.settings.openrouter_model,
             "messages": messages,
             "temperature": 0.2,
-            "max_tokens": 1800,
+            "max_tokens": 4096,
             "response_format": {"type": "json_object"},
         }
         url = f"{self.settings.openrouter_base_url}/chat/completions"
@@ -74,9 +74,12 @@ class OpenRouterClient:
                 response = await self._post_with_retry(url, headers, payload)
         self._raise_for_response(response)
         try:
-            return response.json()["choices"][0]["message"]["content"]
+            content = response.json()["choices"][0]["message"].get("content")
         except (ValueError, KeyError, IndexError, TypeError) as exc:
             raise RecommendationError(502, "OpenRouter returned an invalid response") from exc
+        if not isinstance(content, str) or not content.strip():
+            raise ValueError("OpenRouter returned empty content")
+        return content
 
     async def _post_with_retry(
         self, url: str, headers: dict[str, str], payload: dict[str, Any]
@@ -185,7 +188,9 @@ class RecommendationService:
             return
 
         try:
-            content = RecommendationContent.model_validate(parsed)
+            content = RecommendationContent.model_validate(
+                _normalize_recommendation_dict(parsed)
+            )
         except ValidationError:
             content = RecommendationContent()
         values = content.model_dump()
@@ -388,7 +393,47 @@ class RecommendationService:
         return crop_key[:1].upper() + crop_key[1:]
 
 
-def _parse_json(raw: str) -> dict[str, Any]:
+def _as_text(value: Any) -> str:
+    if value is None:
+        return ""
+    if isinstance(value, list):
+        return " ".join(_as_text(item) for item in value if item is not None).strip()
+    if isinstance(value, dict):
+        for key in ("text", "summary", "description", "action", "name", "value"):
+            if key in value and value[key]:
+                return _as_text(value[key])
+        return " ".join(str(v) for v in value.values() if v is not None).strip()
+    return str(value).strip()
+
+
+def _as_list(value: Any) -> list[str]:
+    if value is None:
+        return []
+    if isinstance(value, str):
+        lines = [line.strip(" -\t") for line in value.splitlines() if line.strip()]
+        return lines if len(lines) > 1 else ([value.strip()] if value.strip() else [])
+    if isinstance(value, list):
+        out = [_as_text(item) for item in value]
+        return [item for item in out if item]
+    text_val = _as_text(value)
+    return [text_val] if text_val else []
+
+
+def _normalize_recommendation_dict(parsed: dict[str, Any]) -> dict[str, Any]:
+    return {
+        "summary": _as_text(parsed.get("summary")),
+        "symptoms": _as_list(parsed.get("symptoms")),
+        "immediate_actions": _as_list(parsed.get("immediate_actions")),
+        "organic_options": _as_list(parsed.get("organic_options")),
+        "chemical_options": _as_list(parsed.get("chemical_options")),
+        "prevention": _as_list(parsed.get("prevention")),
+        "when_to_consult_expert": _as_text(parsed.get("when_to_consult_expert")),
+    }
+
+
+def _parse_json(raw: Any) -> dict[str, Any]:
+    if not isinstance(raw, str) or not raw.strip():
+        raise ValueError("Empty or non-string model response")
     stripped = JSON_FENCE.sub("", raw.strip()).strip()
     start, end = stripped.find("{"), stripped.rfind("}")
     if start < 0 or end < start:

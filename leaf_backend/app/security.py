@@ -19,7 +19,7 @@ from app.config import Settings
 
 JWT_ALGORITHM = "HS256"
 REFRESH_COOKIE = "leafcare_refresh"
-PASSWORDS = PasswordHasher(time_cost=3, memory_cost=65536, parallelism=2)
+PASSWORDS = PasswordHasher(time_cost=3, memory_cost=16384, parallelism=1)
 
 
 class SlidingWindowLimiter:

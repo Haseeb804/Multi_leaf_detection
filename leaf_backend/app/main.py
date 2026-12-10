@@ -1,5 +1,13 @@
 from __future__ import annotations
 
+import os
+
+os.environ.setdefault("OMP_NUM_THREADS", "1")
+os.environ.setdefault("OPENBLAS_NUM_THREADS", "1")
+os.environ.setdefault("MKL_NUM_THREADS", "1")
+os.environ.setdefault("NUMEXPR_NUM_THREADS", "1")
+os.environ.setdefault("KMP_DUPLICATE_LIB_OK", "TRUE")
+
 import base64
 import hashlib
 import json
@@ -64,12 +72,18 @@ def create_app(
         app.state.database = database or Database(configured)
         app.state.database.verify_schema()
         app.state.inference = inference_engine
+        app.state.model_load_failed = False
         if app.state.inference is None:
             from app.ml.inference import LeafInferenceEngine
 
-            app.state.inference = LeafInferenceEngine(
-                configured.models_dir, configured.crop_min_confidence
-            )
+            try:
+                app.state.inference = LeafInferenceEngine(
+                    configured.models_dir, configured.crop_min_confidence
+                )
+            except Exception:
+                app.state.inference = None
+                app.state.model_load_failed = True
+                logger.exception("model_load_failed")
         app.state.inference_semaphore = threading.BoundedSemaphore(
             max(1, configured.max_concurrent_inference)
         )
@@ -142,6 +156,15 @@ def create_app(
     def get_session(request: Request):
         yield from request.app.state.database.session()
 
+    def require_inference(request: Request):
+        inference = getattr(request.app.state, "inference", None)
+        if inference is None:
+            raise HTTPException(
+                503,
+                "Leaf checks are temporarily unavailable. Account services remain available.",
+            )
+        return inference
+
     def current_user(
         authorization: str | None = Header(default=None),
         session: Session = Depends(get_session),
@@ -197,14 +220,14 @@ def create_app(
     def health(request: Request):
         engine = getattr(request.app.state, "inference", None)
         return {
-            "status": "ok",
+            "status": "ok" if engine else "degraded",
             "models_loaded": engine.loaded_models if engine else [],
             "rag_configured": bool(configured.openrouter_api_key),
         }
 
     @app.get("/api/meta")
     def meta(request: Request):
-        return request.app.state.inference.meta()
+        return require_inference(request).meta()
 
     @app.post("/api/auth/signup")
     def signup(
@@ -345,6 +368,7 @@ def create_app(
         user: dict[str, Any] | None = Depends(current_user),
         session: Session = Depends(get_session),
     ):
+        inference = require_inference(request)
         max_bytes = configured.max_upload_mb * 1024 * 1024
         raw = image.file.read(max_bytes + 1)
         if len(raw) > max_bytes:
@@ -353,11 +377,11 @@ def create_app(
             )
         try:
             with request.app.state.inference_semaphore:
-                result = request.app.state.inference.predict(
-                    raw, request.state.request_id
-                )
+                result = inference.predict(raw, request.state.request_id)
         except ValueError as exc:
             raise HTTPException(422, str(exc)) from exc
+        except RuntimeError as exc:
+            raise HTTPException(503, str(exc)) from exc
         if user:
             thumb = _thumbnail(raw)
             prediction_id = session.execute(
@@ -376,7 +400,7 @@ def create_app(
                 {
                     "user_id": str(user["id"]),
                     "status": result["status"],
-                    "crop": result.get("crop"),
+                    "crop": (result.get("crop") or result.get("crop_prediction") or "").strip().lower(),
                     "crop_confidence": result.get("crop_confidence"),
                     "disease_label": result.get("disease"),
                     "disease_display": result.get("disease_display"),
@@ -403,13 +427,13 @@ def create_app(
         session: Session = Depends(get_session),
     ):
         crop_key, disease = _resolve_disease(
-            request.app.state.inference, payload.model_dump()
+            require_inference(request), payload.model_dump()
         )
         cache_key = (crop_key, disease, payload.language)
         now = time.monotonic()
         memory_cache = request.app.state.recommendation_cache
         cached_memory = memory_cache.get(cache_key)
-        if cached_memory and cached_memory[0] > now and not payload.stream:
+        if cached_memory and cached_memory[0] > now and not payload.stream and cached_memory[1].get("summary"):
             result = dict(cached_memory[1])
             result["cached"] = True
             return result
@@ -421,7 +445,7 @@ def create_app(
             ),
             {"crop": crop_key, "disease": disease, "language": payload.language},
         ).mappings().first()
-        if cached_db and not payload.stream:
+        if cached_db and not payload.stream and dict(cached_db["content"]).get("summary"):
             result = dict(cached_db["content"])
             result["cached"] = True
             memory_cache[cache_key] = (now + configured.cache_ttl_s, result)
@@ -435,10 +459,11 @@ def create_app(
                 async for event, data in event_stream:
                     if event == "result":
                         data["cached"] = False
-                        memory_cache[cache_key] = (
-                            time.monotonic() + configured.cache_ttl_s,
-                            dict(data),
-                        )
+                        if data.get("summary"):
+                            memory_cache[cache_key] = (
+                                time.monotonic() + configured.cache_ttl_s,
+                                dict(data),
+                            )
                     yield event, data
 
             return StreamingResponse(
@@ -451,13 +476,14 @@ def create_app(
         except RecommendationError as exc:
             raise HTTPException(exc.status_code, exc.message) from exc
         result["cached"] = False
-        memory_cache[cache_key] = (time.monotonic() + configured.cache_ttl_s, dict(result))
-        _cache_result(
-            session,
-            {"crop": crop_key, "disease": disease, "language": payload.language},
-            result,
-            configured.cache_ttl_s,
-        )
+        if result.get("summary"):
+            memory_cache[cache_key] = (time.monotonic() + configured.cache_ttl_s, dict(result))
+            _cache_result(
+                session,
+                {"crop": crop_key, "disease": disease, "language": payload.language},
+                result,
+                configured.cache_ttl_s,
+            )
         if user:
             _save_recommendation(
                 session, str(user["id"]), payload.prediction_id, result
@@ -467,7 +493,7 @@ def create_app(
     @app.post("/api/recommend/chat")
     async def recommend_chat(payload: ChatRequest, request: Request):
         crop_key, disease = _resolve_disease(
-            request.app.state.inference,
+            require_inference(request),
             {"crop": payload.crop, "disease": payload.disease},
         )
         try:
@@ -638,6 +664,8 @@ def _history_item(row: Any) -> dict[str, Any]:
     item["id"] = str(item["id"])
     item["request_id"] = item["id"]
     item["disease"] = item.pop("disease_label", None)
+    if isinstance(item.get("crop"), str) and item["crop"]:
+        item["crop"] = item["crop"].capitalize()
     item["crop_prediction"] = item.get("crop") or "Unknown crop"
     item["created_at"] = item["created_at"].isoformat()
     if thumb:
